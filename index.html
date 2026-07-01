@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Billy Bax Music">
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#1a1a2e">
+<title>Billy Bax Music — Learn Guitar</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: var(--background); color: var(--foreground);
+  line-height: 1.5; -webkit-font-smoothing: antialiased;
+}
+.screen { display: none; animation: fadeIn 0.3s ease; }
+.screen.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+.header {
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+  padding: 28px 20px 52px; text-align: center; position: relative; overflow: hidden;
+}
+.header::after {
+  content: ''; position: absolute; bottom: -20px; left: 50%; transform: translateX(-50%);
+  width: 120px; height: 4px; background: #e8b830; border-radius: 2px;
+}
+.header-logo { font-size: 2rem; font-weight: 800; color: #fff; letter-spacing: -0.5px; margin-bottom: 4px; }
+.header-tagline { font-size: 0.9rem; color: rgba(255,255,255,0.7); font-weight: 400; }
+
+.nav { display: flex; gap: 6px; padding: 0 16px; margin-top: -8px; margin-bottom: 8px; position: relative; z-index: 2; }
+.nav-btn {
+  flex: 1; padding: 14px 10px; border: none; background: var(--card);
+  color: var(--muted-foreground); font-size: 0.82rem; font-weight: 600; cursor: pointer;
+  transition: all 0.2s; border: 1px solid var(--border); border-bottom: 3px solid transparent;
+  white-space: nowrap; border-radius: var(--radius) var(--radius) 0 0;
+}
+.nav-btn.active { color: #e8b830; border-bottom-color: #e8b830; background: var(--background); }
+
+.content { padding: 20px 16px 32px; max-width: 600px; margin: 0 auto; }
+
+.card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 20px; margin-bottom: 16px; transition: all 0.2s;
+}
+.card:hover { border-color: #e8b830; }
+.card-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 6px; color: var(--foreground); }
+.card-subtitle { font-size: 0.85rem; color: var(--muted-foreground); margin-bottom: 12px; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 12px 24px; border-radius: var(--radius); font-weight: 600;
+  font-size: 0.9rem; cursor: pointer; border: none; transition: all 0.2s;
+  width: 100%; text-align: center;
+}
+.btn-primary { background: #e8b830; color: #1a1a2e; }
+.btn-primary:hover { background: #f0c840; transform: translateY(-1px); }
+.btn-outline { background: transparent; color: var(--foreground); border: 2px solid var(--border); }
+.btn-outline:hover { border-color: #e8b830; color: #e8b830; }
+.btn-sm { padding: 8px 16px; font-size: 0.8rem; width: auto; }
+
+.genre-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.genre-card {
+  background: var(--card); border: 2px solid var(--border); border-radius: var(--radius);
+  padding: 20px 16px; text-align: center; cursor: pointer; transition: all 0.2s;
+}
+.genre-card:hover { border-color: #e8b830; transform: translateY(-2px); }
+.genre-emoji { font-size: 2.4rem; margin-bottom: 8px; display: block; }
+.genre-name { font-weight: 700; font-size: 0.95rem; }
+.genre-desc { font-size: 0.75rem; color: var(--muted-foreground); margin-top: 4px; }
+
+.step-item {
+  display: flex; gap: 12px; align-items: flex-start;
+  padding: 14px 0; border-bottom: 1px solid var(--border);
+}
+.step-item:last-child { border-bottom: none; }
+.step-num {
+  width: 32px; height: 32px; background: #e8b830; color: #1a1a2e;
+  border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 0.85rem; flex-shrink: 0;
+}
+.step-text { font-size: 0.9rem; flex: 1; }
+.step-text strong { color: #e8b830; }
+
+.milestone-click {
+  cursor: pointer; transition: all 0.15s;
+  border-radius: var(--radius); padding: 4px 8px; margin: -4px -8px;
+}
+.milestone-click:hover { background: rgba(232,184,48,0.08); }
+.milestone-arrow { float: right; color: var(--muted-foreground); font-size: 0.8rem; margin-top: 2px; }
+
+.progress-wrap {
+  background: var(--border); border-radius: 100px;
+  height: 8px; margin: 8px 0 12px; overflow: hidden;
+}
+.progress-fill {
+  height: 100%; background: #e8b830; border-radius: 100px; transition: width 0.4s ease;
+}
+
+.back-btn {
+  background: none; border: none; color: var(--muted-foreground);
+  font-size: 0.85rem; cursor: pointer; padding: 8px 0; margin-bottom: 12px;
+  display: flex; align-items: center; gap: 4px;
+}
+.back-btn:hover { color: #e8b830; }
+
+.badge {
+  display: inline-block; padding: 3px 10px; border-radius: 100px;
+  font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
+}
+.badge-free { background: #22c55e20; color: #22c55e; }
+.badge-basic { background: #e8b83020; color: #e8b830; }
+.badge-pro { background: #a855f720; color: #a855f7; }
+
+.record-area { text-align: center; padding: 24px; }
+.record-btn {
+  width: 72px; height: 72px; border-radius: 50%; background: #dc2626;
+  border: 4px solid var(--background); cursor: pointer; font-size: 1.5rem; color: #fff;
+  transition: all 0.2s; box-shadow: 0 4px 16px rgba(220,38,38,0.3);
+}
+.record-btn.recording { animation: pulse 1.2s infinite; background: #991b1b; }
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 4px 16px rgba(220,38,38,0.3); }
+  50% { box-shadow: 0 4px 32px rgba(220,38,38,0.6); }
+}
+
+.chat-bubble {
+  background: var(--card); border: 1px solid var(--border);
+  border-left: 3px solid #e8b830; border-radius: var(--radius);
+  padding: 14px; margin: 16px 0; font-size: 0.9rem; color: var(--foreground);
+}
+.chat-bubble strong { color: #e8b830; }
+
+.upgrade-banner {
+  background: linear-gradient(135deg, #1a1a2e 0%, #0f3460 100%);
+  border-radius: var(--radius); padding: 16px; margin: 12px 0;
+  text-align: center; color: #fff;
+}
+.upgrade-banner strong { color: #e8b830; display: block; font-size: 1.1rem; margin-bottom: 4px; }
+.upgrade-banner p { color: rgba(255,255,255,0.7); font-size: 0.85rem; margin: 4px 0 12px; }
+.upgrade-banner .btn { width: auto; display: inline-block; padding: 10px 24px; font-size: 0.85rem; }
+
+.locked-milestone {
+  opacity: 0.55; cursor: pointer;
+}
+.locked-milestone .milestone-click { cursor: pointer; }
+.locked-milestone.locked-milestone .step-num { background: var(--border); color: var(--muted-foreground); }
+.locked-milestone .step-text strong { color: var(--muted-foreground); }
+
+.locked-tag {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 4px 10px; border-radius: 100px;
+  background: var(--muted); color: var(--muted-foreground);
+  font-size: 0.7rem; font-weight: 600; cursor: pointer;
+  border: 1px solid var(--border);
+}
+.locked-tag:hover { border-color: #e8b830; color: #e8b830; }
+
+/* ===== POPUP MODAL — WHITE BG ===== */
+.modal-overlay {
+  display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.6); z-index: 100;
+  justify-content: center; align-items: flex-end;
+}
+.modal-overlay.show { display: flex; }
+.modal-sheet {
+  background: #ffffff; color: #1a1a1a;
+  border-radius: 20px 20px 0 0; padding: 24px 20px 32px;
+  width: 100%; max-width: 600px; max-height: 72vh; overflow-y: auto;
+  animation: slideUp 0.3s ease; box-shadow: 0 -4px 24px rgba(0,0,0,0.15);
+}
+@keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+.modal-handle { width: 40px; height: 4px; background: #d0d0d0; border-radius: 2px; margin: 0 auto 16px; }
+.modal-close {
+  position: absolute; top: 20px; right: 20px; background: #f0f0f0;
+  border: none; color: #666; font-size: 1.2rem; cursor: pointer;
+  width: 32px; height: 32px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+}
+.modal-close:hover { background: #e0e0e0; color: #333; }
+
+.modal-sheet .card { background: #f9f9f9; border-color: #e0e0e0; }
+.modal-sheet .card-title { color: #1a1a1a; font-size: 1.2rem; }
+.modal-sheet .card-subtitle { color: #666; }
+.modal-sheet p { color: #333; line-height: 1.7; margin: 10px 0; font-size: 0.9rem; }
+.modal-sheet strong { color: #1a1a1a; }
+.modal-sheet .step-item { border-bottom-color: #e8e8e8; }
+.modal-sheet .step-text { color: #333; }
+.modal-sheet .step-text strong { color: #c7850a; }
+.modal-sheet .step-num { background: #e8b830; color: #1a1a2e; }
+.modal-sheet .chat-bubble {
+  background: #fff8e7; border-color: #e8b830; border-left: 3px solid #e8b830;
+  color: #4a3500; font-size: 0.85rem; padding: 12px; border-radius: 12px;
+}
+.modal-sheet .chat-bubble strong { color: #c7850a; }
+.modal-sheet .badge-free { background: #dcfce7; color: #166534; }
+.modal-sheet .badge-basic { background: #fef3c7; color: #92400e; }
+.modal-sheet .badge-pro { background: #f3e8ff; color: #6b21a8; }
+
+.modal-sheet .option-btn {
+  display: block; width: 100%; padding: 14px 16px; margin: 8px 0; text-align: left;
+  background: #f5f5f5; border: 2px solid #e0e0e0; border-radius: 12px;
+  cursor: pointer; font-size: 0.9rem; color: #1a1a1a; font-weight: 500; transition: all 0.15s;
+}
+.modal-sheet .option-btn:hover { border-color: #e8b830; background: #fff8e7; }
+.modal-sheet .option-btn.selected { border-color: #e8b830; background: #fff8e7; font-weight: 700; }
+.modal-sheet .btn-primary { background: #e8b830; color: #1a1a2e; font-weight: 700; border-radius: 12px; margin-top: 16px; }
+.modal-sheet .option-icon { font-size: 1.5rem; margin-right: 10px; vertical-align: middle; }
+
+/* ===== VISUAL CHORD CARD (white bg, black text, coloured dots) ===== */
+.visual-chord-card {
+  background: #fff; color: #111; border: 1px solid #e5e7eb;
+  border-radius: 18px; padding: 18px 14px; margin: 14px 0;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+}
+.visual-chord-card h2 {
+  text-align: center; color: #111; font-size: 1.7rem;
+  margin: 0 0 12px; font-weight: 900;
+}
+.vc-grid { display: grid; grid-template-columns: repeat(6, 1fr); text-align: center; margin: 0 auto; max-width: 260px; }
+.nut-row span { color: #111; font-weight: 700; font-size: 1.1rem; }
+.str-labels span { color: #999; font-weight: 600; font-size: 0.85rem; }
+
+.fretboard-visual {
+  position: relative; height: 200px; max-width: 260px; margin: 4px auto 0;
+  border-top: 10px solid #111;
+}
+.bstring {
+  position: absolute; top: 0; bottom: 0; width: 2px; background: #111;
+}
+.bstring:nth-child(1){left:0}.bstring:nth-child(2){left:20%}.bstring:nth-child(3){left:40%}
+.bstring:nth-child(4){left:60%}.bstring:nth-child(5){left:80%}.bstring:nth-child(6){left:100%}
+
+.bfret {
+  position: absolute; left: 0; right: 0; height: 2px; background: #ccc;
+}
+.bfret1{top:25%}.bfret2{top:50%}.bfret3{top:75%}.bfret4{top:100%}
+
+.chdot {
+  position: absolute; width: 34px; height: 34px; border-radius: 50%;
+  transform: translate(-50%,-50%); display: flex;
+  align-items: center; justify-content: center;
+  color: #fff; font-weight: 900; font-size: 1.05rem;
+}
+.chdot.f1 { background: #f59e0b; }
+.chdot.f2 { background: #22c55e; }
+.chdot.f3 { background: #ec4899; }
+
+.finger-legend {
+  display: flex; gap: 10px; flex-wrap: wrap; margin: 12px 0; justify-content: center;
+}
+.finger-legend span {
+  background: #f8fafc; border: 1px solid #e5e7eb;
+  border-radius: 999px; padding: 6px 12px; font-size: 0.82rem;
+  color: #111;
+}
+.finger-legend b {
+  display: inline-flex; width: 22px; height: 22px; border-radius: 50%;
+  align-items: center; justify-content: center; color: #fff; margin-right: 6px;
+}
+.finger-legend .f1{background:#f59e0b}.finger-legend .f2{background:#22c55e}.finger-legend .f3{background:#ec4899}
+
+.chord-note-box {
+  background: #f8fafc; border: 1px solid #e5e7eb; border-radius: 12px;
+  padding: 12px; margin-top: 14px; font-size: 0.9rem; color: #111; line-height: 1.6;
+}
+.chord-note-box strong { color: #111; }
+
+.chord-tab-row { display: flex; gap: 8px; margin: 14px 0; }
+.chord-tab-btn {
+  flex: 1; padding: 12px; border: 2px solid #ddd; border-radius: 12px;
+  background: #fff; color: #111; font-weight: 900; font-size: 1rem; cursor: pointer;
+}
+.chord-tab-btn:hover { border-color: #e8b830; }
+.chord-tab-btn.active { border-color: #e8b830; background: #fff8e7; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-logo">🎸 Billy Bax Music</div>
+  <div class="header-tagline">Learn guitar from a working musician</div>
+</div>
+
+<div class="nav">
+  <button class="nav-btn active" onclick="showScreen('welcome')">🏠 Home</button>
+  <button class="nav-btn" onclick="showScreen('home')">📚 Learn</button>
+  <button class="nav-btn" onclick="showScreen('path')">🧭 My Path</button>
+  <button class="nav-btn" onclick="showScreen('record')">🎙️ Practice</button>
+  <button class="nav-btn" onclick="showScreen('upgrade')">⭐ Upgrade</button>
+</div>
+
+<div class="content">
+
+  <!-- WELCOME -->
+  <div id="screen-welcome" class="screen active">
+    <div class="card" style="text-align:center;padding:32px 20px">
+      <div style="font-size:4rem;margin-bottom:16px">🎸</div>
+      <div class="card-title" style="font-size:1.5rem">Welcome to Billy Bax Music</div>
+      <div class="card-subtitle" style="font-size:1rem">Learn guitar the smart way — from a working musician, for everyone.</div>
+      <div style="background:#f9f9f9;border-radius:var(--radius);padding:16px;margin:16px 0;text-align:left;color:#333;line-height:1.7;font-size:0.9rem">
+        <strong>🎯 Your journey:</strong><br>
+        1️⃣ Tell us what music you love<br>
+        2️⃣ Get a personalised learning path<br>
+        3️⃣ Learn with visual lessons<br>
+        4️⃣ Practice and track progress<br>
+        5️⃣ Upgrade when ready
+      </div>
+      <button class="btn btn-primary" onclick="showScreen(&apos;home&apos;)">Start Learning — Free</button>
+      <button class="btn btn-outline btn-sm" style="margin-top:8px" onclick="showScreen(&apos;upgrade&apos;)">See Plans</button>
+    </div>
+    <div class="card">
+      <div class="card-title">Why learn with Billy?</div>
+      <div class="card-subtitle">Affordable, personalised, built by a real musician.</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px">
+        <div style="text-align:center;padding:12px;background:var(--card);border-radius:var(--radius)"><div style="font-size:2rem">💰</div><div style="font-weight:700;font-size:0.9rem">Affordable</div><div style="font-size:0.75rem;color:var(--muted-foreground)">From $4.99/mo</div></div>
+        <div style="text-align:center;padding:12px;background:var(--card);border-radius:var(--radius)"><div style="font-size:2rem">🎯</div><div style="font-weight:700;font-size:0.9rem">Personalised</div><div style="font-size:0.75rem;color:var(--muted-foreground)">Your path, pace</div></div>
+        <div style="text-align:center;padding:12px;background:var(--card);border-radius:var(--radius)"><div style="font-size:2rem">📱</div><div style="font-weight:700;font-size:0.9rem">Any Device</div><div style="font-size:0.75rem;color:var(--muted-foreground)">Phone, tablet</div></div>
+        <div style="text-align:center;padding:12px;background:var(--card);border-radius:var(--radius)"><div style="font-size:2rem">🤖</div><div style="font-weight:700;font-size:0.9rem">AI-Powered</div><div style="font-size:0.75rem;color:var(--muted-foreground)">Feedback (Pro)</div></div>
+      </div>
+    </div>
+  </div>
+  <!-- HOME -->
+  <div id="screen-home" class="screen">
+    <div class="card">
+      <div class="card-title">Hey there! 👋 What brings you to the guitar?</div>
+      <div class="card-subtitle">Pick what excites you — I'll build your free learning path.</div>
+      <div class="genre-grid">
+        <div class="genre-card" onclick="selectGenre('rock')"><span class="genre-emoji">🤘</span><div class="genre-name">Rock</div><div class="genre-desc">Riffs, power chords, attitude</div></div>
+        <div class="genre-card" onclick="selectGenre('pop')"><span class="genre-emoji">🎤</span><div class="genre-name">Pop / Acoustic</div><div class="genre-desc">Sing along, campfire tunes</div></div>
+        <div class="genre-card" onclick="selectGenre('metal')"><span class="genre-emoji">💀</span><div class="genre-name">Metal</div><div class="genre-desc">Heavy riffs, speed, shred</div></div>
+        <div class="genre-card" onclick="selectGenre('classical')"><span class="genre-emoji">🎼</span><div class="genre-name">Classical / Fingerstyle</div><div class="genre-desc">Beautiful melodies, technique</div></div>
+        <div class="genre-card" onclick="selectGenre('blues')"><span class="genre-emoji">🎷</span><div class="genre-name">Blues / Soul</div><div class="genre-desc">Feel, bend, expression</div></div>
+        <div class="genre-card" onclick="selectGenre('beginner')"><span class="genre-emoji">🌱</span><div class="genre-name">I'm Brand New</div><div class="genre-desc">Never touched a guitar before</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🎁 Free Starter Lessons</div>
+      <div class="card-subtitle">No account needed. Just start playing.</div>
+      <div style="margin-bottom:12px;cursor:pointer" onclick="startLesson('restring')">
+        <div class="step-item"><div class="step-num">1</div><div class="step-text"><strong>How to Restring a Guitar</strong><br><span class="badge badge-free">Free</span> <span style="font-size:0.8rem;color:var(--muted-foreground);margin-left:4px">Save $30+ on guitar shop fees</span></div></div>
+      </div>
+      <div style="margin-bottom:12px;cursor:pointer" onclick="startLesson('chords')">
+        <div class="step-item"><div class="step-num">2</div><div class="step-text"><strong>Your First 3 Chords: G, C, D</strong><br><span class="badge badge-free">Free</span> <span style="font-size:0.8rem;color:var(--muted-foreground);margin-left:4px">Play thousands of songs with just these 3</span></div></div>
+      </div>
+      <div style="margin-bottom:12px;cursor:pointer" onclick="startLesson('holding')">
+        <div class="step-item"><div class="step-num">3</div><div class="step-text"><strong>How to Hold the Guitar Properly</strong><br><span class="badge badge-free">Free</span> <span style="font-size:0.8rem;color:var(--muted-foreground);margin-left:4px">Comfort = longer practice sessions</span></div></div>
+      </div>
+      <button class="btn btn-outline btn-sm" style="margin-top:8px" onclick="showScreen('path')">See your full learning path →</button>
+    </div>
+
+    <div class="upgrade-banner">
+      <strong>⚡ Ready for more?</strong>
+      <p>Unlock the full lesson library, scales & theory, and AI practice feedback.</p>
+      <button class="btn btn-primary" style="width:auto;display:inline-block;padding:10px 24px;font-size:0.85rem" onclick="showScreen('upgrade')">See Plans — from $4.99/mo</button>
+    </div>
+  </div>
+
+  <!-- PATH SCREEN -->
+  <div id="screen-path" class="screen">
+    <button class="back-btn" onclick="showScreen('home')">← Back</button>
+    <div class="card">
+      <div class="card-title" id="path-title">🌱 Brand New Beginner Path</div>
+      <div class="card-subtitle" id="path-subtitle">We'll start with the absolute fundamentals.</div>
+      <div class="progress-wrap"><div class="progress-fill" style="width:0%" id="path-progress"></div></div>
+      <div style="font-size:0.8rem;color:var(--muted-foreground)" id="path-progress-text">0 of 3 free milestones complete</div>
+    </div>
+    <div id="path-milestones"></div>
+
+    <div style="margin-top:8px">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+        <span style="font-size:0.8rem;font-weight:700;color:var(--muted-foreground)">🔒 LOCKED — Upgrade to unlock</span>
+        <span class="locked-tag" onclick="showScreen('upgrade')">Upgrade →</span>
+      </div>
+      <div id="locked-milestones"></div>
+    </div>
+
+    <div class="chat-bubble" id="path-message">
+      <strong>🤖 AI Guide:</strong> Pick a genre on the home screen and I'll customize this path for you!
+    </div>
+  </div>
+
+  <!-- LESSON SCREEN -->
+  <div id="screen-lesson" class="screen">
+    <button class="back-btn" onclick="showScreen('home')">← Back to lessons</button>
+    <div id="lesson-content"></div>
+  </div>
+
+  <!-- RECORD SCREEN -->
+  <div id="screen-record" class="screen">
+    <button class="back-btn" onclick="showScreen('home')">← Back</button>
+    <div class="card">
+      <div class="card-title">🎙️ Practice Journal</div>
+      <div class="card-subtitle"><span class="badge badge-free">Free</span> — Record yourself and listen back.</div>
+      <div class="record-area">
+        <button class="record-btn" id="recordBtn" onclick="toggleRecording()">⏺️</button>
+        <div style="margin-top:12px;font-size:0.85rem;color:var(--muted-foreground)" id="recordStatus">Tap to record a 30-second clip</div>
+        <div id="playbackArea" style="margin-top:16px;display:none"><audio id="audioPlayback" controls style="width:100%;max-width:300px"></audio></div>
+      </div>
+    </div>
+    <div class="upgrade-banner">
+      <strong>🤖 AI Feedback — Pro Feature</strong>
+      <p>Upgrade to Pro and AI will analyse your playing — timing, note clarity, and what to practice next.</p>
+      <button class="btn btn-primary" style="width:auto;display:inline-block;padding:10px 24px;font-size:0.85rem" onclick="showScreen('upgrade')">Go Pro — $9.99/mo</button>
+    </div>
+  </div>
+
+  <!-- UPGRADE SCREEN -->
+  <div id="screen-upgrade" class="screen">
+    <button class="back-btn" onclick="showScreen('home')">← Back</button>
+    <div class="card">
+      <div class="card-title">📈 Choose Your Plan</div>
+      <div class="card-subtitle">Affordable. No hidden fees. Cancel anytime.</div>
+
+      <div style="border:2px solid #22c55e;border-radius:var(--radius);padding:16px;margin-bottom:12px;background:#22c55e05">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <strong style="font-size:1.1rem">🎁 Free</strong>
+          <span class="badge badge-free" style="font-size:0.75rem">Current Plan</span>
+        </div>
+        <div style="font-size:0.85rem;color:var(--muted-foreground);line-height:1.7">
+          ✅ 3 starter lessons<br>✅ Genre pathway quiz<br>✅ Basic chord diagrams<br>✅ Practice recorder<br>✅ "Choose Your Guitar" guide<br>❌ Full lesson library<br>❌ Scales & chord theory<br>❌ AI practice feedback<br>❌ Gear recommendations<br>❌ Song breakdowns
+        </div>
+      </div>
+
+      <div style="border:2px solid #e8b830;border-radius:var(--radius);padding:16px;margin-bottom:12px;background:#e8b83005">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <strong style="font-size:1.1rem">⭐ Basic</strong>
+          <strong style="color:#e8b830">$4.99/mo</strong>
+        </div>
+        <div style="font-size:0.85rem;color:var(--muted-foreground);line-height:1.7">
+          ✅ Everything in Free<br>✅ Full beginner lesson library<br>✅ Restringing & maintenance guides<br>✅ 50+ chord diagrams<br>✅ Strumming pattern library<br>✅ Simple song tutorials<br>❌ Scales & chord theory<br>❌ AI practice feedback
+        </div>
+        <button class="btn btn-primary" style="margin-top:10px" onclick="alert('Coming soon! 🚀')">Choose Basic</button>
+      </div>
+
+      <div style="border:2px solid #a855f7;border-radius:var(--radius);padding:16px;background:#a855f705">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <strong style="font-size:1.1rem">⚡ Pro</strong>
+          <strong style="color:#a855f7">$9.99/mo</strong>
+        </div>
+        <div style="font-size:0.85rem;color:var(--muted-foreground);line-height:1.7">
+          ✅ Everything in Basic<br>✅ Chord construction theory<br>✅ Scales across the neck<br>✅ Genre-specific deep dives<br>✅ AI practice feedback<br>✅ Gear recommendations<br>✅ Song breakdown tutorials<br>✅ Personalised learning path
+        </div>
+        <button class="btn btn-primary" style="margin-top:10px;background:#a855f7" onclick="alert('Coming soon! 🚀')">Go Pro</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal-sheet" id="modalSheet" onclick="event.stopPropagation()" style="position:relative">
+    <div class="modal-handle"></div>
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<script>
+// ========== TIER SYSTEM ==========
+var TIER = { FREE: 'free', BASIC: 'basic', PRO: 'pro' };
+var currentTier = TIER.FREE;
+var currentScreen = 'home';
+var currentGenre = 'beginner';
+var completedMilestones = {};
+var modalState = {};
+
+// Tier requirements for each milestone
+var milestoneTier = {
+  'choose-guitar': TIER.FREE,
+  'guitar-anatomy': TIER.BASIC,
+  'posture-holding': TIER.FREE,
+  'first-chords-gcd': TIER.FREE,
+  'strumming-patterns': TIER.BASIC,
+  'first-song': TIER.BASIC,
+  'power-chords': TIER.PRO,
+  'pentatonic-scale': TIER.PRO
+};
+
+function isUnlocked(key) {
+  var r = milestoneTier[key] || TIER.FREE;
+  if (r === TIER.FREE) return true;
+  if (r === TIER.BASIC && (currentTier === TIER.BASIC || currentTier === TIER.PRO)) return true;
+  if (r === TIER.PRO && currentTier === TIER.PRO) return true;
+  return false;
+}
+
+// ========== SCREEN NAVIGATION ==========
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(function(s) { s.classList.remove('active'); });
+  var t = document.getElementById('screen-' + name);
+  if (t) { t.classList.add('active'); currentScreen = name; }
+  document.querySelectorAll('.nav-btn').forEach(function(b) { b.classList.remove('active'); });
+  if (name === "welcome") document.querySelectorAll(".nav-btn")[0].classList.add("active");
+ if (name === "home") document.querySelectorAll(".nav-btn")[1].classList.add("active");
+  if (name === 'path') document.querySelectorAll('.nav-btn')[1].classList.add('active');
+  if (name === 'record') document.querySelectorAll('.nav-btn')[2].classList.add('active');
+  if (name === 'upgrade') document.querySelectorAll('.nav-btn')[3].classList.add('active');
+}
+
+// ========== LESSON CONTENT ==========
+function getLessonHTML(lessonId) {
+  if (lessonId === 'restring') return '<div class="card"><div class="card-title">🛠️ How to Restring a Guitar</div><div class="card-subtitle"><span class="badge badge-free">Free</span> — Save $30+ every time</div><div style="background:#1a1a2e;border-radius:var(--radius);padding:20px;text-align:center;margin:16px 0"><div style="font-size:3rem;margin-bottom:8px">🎸</div><div style="color:#fff;font-weight:600;margin-bottom:4px">You\'ll need:</div><div style="color:rgba(255,255,255,0.7);font-size:0.85rem">• New set of strings<br>• String winder (optional, ~$5)<br>• Wire cutters<br>• Tuner</div></div><ol class="step-list"><li class="step-item"><div class="step-num">1</div><div class="step-text"><strong>Loosen all 6 strings</strong> — turn tuning pegs until strings go slack.</div></li><li class="step-item"><div class="step-num">2</div><div class="step-text"><strong>Remove old strings</strong> — snip in the middle first, then unwind from pegs and bridge pins.</div></li><li class="step-item"><div class="step-num">3</div><div class="step-text"><strong>Clean your fretboard</strong> — wipe down with a dry cloth.</div></li><li class="step-item"><div class="step-num">4</div><div class="step-text"><strong>Insert new strings</strong> — bridge pin first. Push firmly.</div></li><li class="step-item"><div class="step-num">5</div><div class="step-text"><strong>Wind onto tuning peg</strong> — leave ~5cm slack, wind neatly. 2-3 wraps bass, 3-5 treble.</div></li><li class="step-item"><div class="step-num">6</div><div class="step-text"><strong>Tune and stretch</strong> — tune, stretch strings gently, retune 2-3x.</div></li></ol></div>';
+
+  if (lessonId === 'chords') return buildVisualChordLesson();
+
+  if (lessonId === 'holding') return '<div class="card"><div class="card-title">🎯 How to Hold the Guitar Properly</div><div class="card-subtitle"><span class="badge badge-free">Free</span> — Good posture = longer practice</div><div style="background:#1a1a2e;border-radius:var(--radius);padding:20px;text-align:center;margin:16px 0"><div style="font-size:3rem;margin-bottom:8px">🧘</div><div style="color:#fff;font-weight:600;margin-bottom:8px">The Golden Rules</div><div style="color:rgba(255,255,255,0.7);font-size:0.85rem;text-align:left">✅ Sit on the edge of your chair — back straight<br>✅ Guitar rests on your strumming-hand side leg<br>✅ Neck angles slightly UP<br>✅ Fretting-hand wrist stays STRAIGHT<br>✅ Thumb rests behind the neck<br>✅ Strumming arm drapes naturally<br>❌ Don\'t hunch over<br>❌ Don\'t death-grip the neck</div></div><ol class="step-list"><li class="step-item"><div class="step-num">1</div><div class="step-text"><strong>Find your seat</strong> — Chair without arms. Sit forward.</div></li><li class="step-item"><div class="step-num">2</div><div class="step-text"><strong>Position the guitar</strong> — Waist on your thigh. Body tucks against torso.</div></li><li class="step-item"><div class="step-num">3</div><div class="step-text"><strong>Neck angle</strong> — Headstock roughly at shoulder height. Keeps wrist straight.</div></li><li class="step-item"><div class="step-num">4</div><div class="step-text"><strong>Fretting hand</strong> — Thumb behind neck. Fingers curl. Press with fingertips.</div></li><li class="step-item"><div class="step-num">5</div><div class="step-text"><strong>Strumming arm</strong> — Forearm on upper edge. Hand hangs naturally.</div></li></ol><div class="chat-bubble"><strong>🤖 Pro tip:</strong> Practice in front of a mirror your first week.</div></div>';
+
+  return '';
+}
+
+function startLesson(lessonId) {
+  document.getElementById('lesson-content').innerHTML = getLessonHTML(lessonId);
+  showScreen('lesson');
+  if (lessonId === 'chords') { setTimeout(function(){ showChordVisual('G'); }, 60); }
+}
+
+// ========== VISUAL CHORD DISPLAY (white bg, coloured dots) ==========
+function buildVisualChordLesson() {
+  return '<div class="card"><div class="card-title">🎵 Your First 3 Chords: G, C, D</div><div class="card-subtitle"><span class="badge badge-free">Free</span> — Colour‑coded beginner chord diagrams</div><p style="margin-bottom:12px">Tap a chord below. Coloured circles show which finger goes where.</p><div class="chord-tab-row"><button class="chord-tab-btn active" onclick="showChordVisual(\'G\',this)">G</button><button class="chord-tab-btn" onclick="showChordVisual(\'C\',this)">C</button><button class="chord-tab-btn" onclick="showChordVisual(\'D\',this)">D</button></div><div id="chordVisualTarget"></div><div class="finger-legend"><span><b class="f1">1</b> Index</span><span><b class="f2">2</b> Middle</span><span><b class="f3">3</b> Ring</span></div><div class="chat-bubble"><strong>🤖 Practice drill:</strong> G → C → D → G slowly. Accuracy first, speed later.</div></div>';
+}
+
+function showChordVisual(ch, btn) {
+  document.querySelectorAll('.chord-tab-btn').forEach(function(b){b.classList.remove('active')});
+  if(btn) btn.classList.add('active');
+  var data = {
+    G: {
+      title: 'G Major',
+      open: ['○','','○','○','○',''],
+      dots: [
+        {l:'8%',t:'57%',f:'f2',n:'2'},
+        {l:'28%',t:'37%',f:'f1',n:'1'},
+        {l:'88%',t:'57%',f:'f3',n:'3'}
+      ],
+      note: '<strong>G Major:</strong> Strum all 6 strings. Let the open D, G and B strings ring clearly.'
+    },
+    C: {
+      title: 'C Major',
+      open: ['×','','','○','','○'],
+      dots: [
+        {l:'28%',t:'57%',f:'f3',n:'3'},
+        {l:'48%',t:'37%',f:'f2',n:'2'},
+        {l:'68%',t:'17%',f:'f1',n:'1'}
+      ],
+      note: '<strong>C Major:</strong> Do not play the low E string (marked ×). Start from the A string.'
+    },
+    D: {
+      title: 'D Major',
+      open: ['×','×','○','','',''],
+      dots: [
+        {l:'48%',t:'37%',f:'f1',n:'1'},
+        {l:'68%',t:'57%',f:'f3',n:'3'},
+        {l:'88%',t:'37%',f:'f2',n:'2'}
+      ],
+      note: '<strong>D Major:</strong> Strum only the bottom 4 strings from the D string down.'
+    }
+  }[ch];
+
+  var openHTML = '<div class="vc-grid nut-row">' + data.open.map(function(x){return '<span>'+x+'</span>'}).join('') + '</div>';
+  var dotsHTML = data.dots.map(function(d){return '<div class="chdot '+d.f+'" style="left:'+d.l+';top:'+d.t+'">'+d.n+'</div>'}).join('');
+  var fretboardHTML = '<div class="fretboard-visual"><div class="bstring"></div><div class="bstring"></div><div class="bstring"></div><div class="bstring"></div><div class="bstring"></div><div class="bstring"></div><div class="bfret bfret1"></div><div class="bfret bfret2"></div><div class="bfret bfret3"></div><div class="bfret bfret4"></div>'+dotsHTML+'</div>';
+  var labelsHTML = '<div class="vc-grid str-labels"><span>E</span><span>A</span><span>D</span><span>G</span><span>B</span><span>E</span></div>';
+
+  var html = '<div class="visual-chord-card"><h2>'+data.title+'</h2>'+openHTML+fretboardHTML+labelsHTML+'<div class="chord-note-box">'+data.note+'</div></div>';
+  var target = document.getElementById('chordVisualTarget');
+  if(target) target.innerHTML = html;
+}
+
+// ========== MILESTONE CONTENT ==========
+var milestoneContent = {
+  'choose-guitar': {
+    title: '🎸 Choose Your Guitar', badge: 'free', type: 'choice',
+    question: 'What type of guitar are you most interested in?',
+    options: [
+      { icon: '🎸', label: 'Acoustic Guitar', desc: 'No amp needed. Great for pop, folk, campfire, fingerstyle.' },
+      { icon: '⚡', label: 'Electric Guitar', desc: 'Needs an amp. Thinner neck, lighter strings. Best for rock, metal, blues.' },
+      { icon: '🎵', label: 'Classical / Nylon String', desc: 'Softer nylon strings. Best for classical, gentle on beginner fingers.' },
+      { icon: '🤔', label: 'I Have No Idea — Help Me Decide!', desc: 'Tell me what music you love and I\'ll recommend.' }
+    ],
+    detailHtml: function(choice) {
+      var t = [
+        '<p><strong>Great choice! 🎸</strong> Acoustic is the most popular starter guitar. Self-contained, portable, works for any genre.</p><p><strong>Budget:</strong> $150-300 AUD — Yamaha, Fender, or Cort. Don\'t go cheaper than $100.</p><p><strong>Pro tip:</strong> Ask the shop to do a "setup" adjusting string height. Makes a cheap guitar feel expensive.</p>',
+        '<p><strong>Rock on! ⚡</strong> Electric guitars have thinner necks and lighter strings — easier on the fingers.</p><p><strong>Budget:</strong> Starter pack — Squier Stratocaster or Epiphone Les Paul with amp, ~$250-400 AUD.</p><p><strong>Pro tip:</strong> Get a fixed bridge, not a Floyd Rose tremolo.</p>',
+        '<p><strong>Elegant choice! 🎵</strong> Nylon strings are softer on the fingertips. Yamaha or Cordoba, $150-250 AUD.</p><p><strong>Note:</strong> Wider neck — great for fingerpicking, harder for small hands doing chords.</p>',
+        '<p><strong>Quick guide:</strong><br>• Love rock/metal + $250+ → Electric starter pack<br>• Love pop/folk/country → Acoustic<br>• Sensitive fingers or small hands → Classical / 3/4 size<br>• Not sure → Start acoustic. You can always go electric later.</p>'
+      ];
+      return t[choice] || t[3];
+    }
+  },
+  'guitar-anatomy': {
+    title: '🔧 Guitar Anatomy & Restringing', badge: 'basic',
+    html: '<p><strong>Key parts:</strong> Headstock, Nut, Fretboard, Sound hole/Pickups, Bridge, Tuning pegs.</p><p>Change strings every 2-3 months. Learn to do it yourself — shops charge $25-40.</p>'
+  },
+  'posture-holding': {
+    title: '🧘 Proper Posture & Holding', badge: 'free',
+    html: '<p>The #1 reason beginners quit: <strong>discomfort.</strong></p><p>• Sit on the edge of your chair<br>• Neck angled slightly up<br>• Wrist straight<br>• Thumb behind neck<br>• Shoulders relaxed</p><div class="chat-bubble"><strong>🤖 Quick win:</strong> Practice in front of a mirror your first week.</div>'
+  },
+  'first-chords-gcd': {
+    title: '🎵 First Chords: G, C, D', badge: 'free', type: 'visualChords',
+    html: buildVisualChordLesson()
+  },
+  'strumming-patterns': {
+    title: '🥁 Simple Strumming Patterns', badge: 'basic',
+    html: '<p>Rhythm turns chords into <strong>music.</strong></p><p><strong>Pattern 1 — D D D D:</strong> One down-strum per beat.</p><p><strong>Pattern 2 — D DU D DU:</strong> Most common pop/rock strum.</p><p><strong>Key rule:</strong> Your strumming hand moves like a pendulum — up and down constantly.</p>'
+  },
+  'first-song': {
+    title: '🎶 Play Your First Song', badge: 'basic',
+    html: '<p>Ready? Let\'s play using <strong>only G, C, and D.</strong></p><p style="font-family:monospace;color:#c7850a">D — C — G — G<br>D — C — G — G</p><p>"Sweet Home Alabama" simplified. Also works for "Brown Eyed Girl," "Ring of Fire."</p>'
+  },
+  'power-chords': {
+    title: '⚡ Power Chords', badge: 'pro',
+    html: '<p><strong>Power chords</strong> are the foundation of rock and metal.</p><p><strong>G5:</strong> Index 3rd fret low E, ring 5th fret A string. Strum those two.</p><p><strong>Movable:</strong> Same shape slides anywhere on the neck.</p>'
+  },
+  'pentatonic-scale': {
+    title: '🎸 The Pentatonic Scale', badge: 'pro',
+    html: '<p>The <strong>pentatonic scale</strong> is the most important scale in rock, blues, and pop. 5 notes. Endless solos.</p><p>90% of the greatest guitar solos use this scale — Clapton, Page, Gilmour, Slash.</p>'
+  }
+};
+
+// ========== MODAL ==========
+function openMilestone(key, genreKey) {
+  if (!isUnlocked(key)) { showScreen('upgrade'); return; }
+  var mc = milestoneContent[key];
+  if (!mc) return;
+  modalState = { key: key, genreKey: genreKey, choice: -1 };
+
+  var html = '<div class="card-title">' + mc.title + '</div>';
+  html += '<div class="card-subtitle"><span class="badge ' + (mc.badge==='free'?'badge-free':mc.badge==='basic'?'badge-basic':'badge-pro') + '">' + mc.badge + '</span></div>';
+
+  if (mc.type === 'choice') {
+    html += '<p style="margin:14px 0 8px;font-weight:600">' + mc.question + '</p>';
+    mc.options.forEach(function(opt, i) {
+      html += '<button class="option-btn" onclick="selectMilestoneOption(' + i + ')" id="opt-' + i + '">';
+      html += '<span class="option-icon">' + opt.icon + '</span><strong>' + opt.label + '</strong><br>';
+      html += '<span style="font-size:0.8rem;color:#777;display:block;margin-top:2px">' + opt.desc + '</span></button>';
+    });
+    html += '<div id="option-detail" style="margin-top:16px"></div>';
+  } else if (mc.type === 'visualChords') {
+    // Add the chord tab row + target inside modal
+    html += '<div class="chord-tab-row"><button class="chord-tab-btn active" onclick="showChordVisualModal(\'G\',this)">G</button><button class="chord-tab-btn" onclick="showChordVisualModal(\'C\',this)">C</button><button class="chord-tab-btn" onclick="showChordVisualModal(\'D\',this)">D</button></div>';
+    html += '<div id="chordVisualModalTarget"></div>';
+    html += '<div class="finger-legend"><span><b class="f1">1</b> Index</span><span><b class="f2">2</b> Middle</span><span><b class="f3">3</b> Ring</span></div>';
+    html += '<div class="chat-bubble"><strong>🤖 Practice drill:</strong> G → C → D → G slowly. Accuracy first, speed later.</div>';
+  } else {
+    html += mc.html;
+  }
+
+  html += '<button class="btn btn-primary" onclick="completeMilestone(\'' + key + '\', \'' + genreKey + '\')">✓ Complete This Milestone</button>';
+  document.getElementById('modalContent').innerHTML = html;
+  document.getElementById('modalOverlay').classList.add('show');
+  if (mc.type === 'visualChords') { setTimeout(function(){ showChordVisualModal('G'); }, 80); }
+}
+
+function showChordVisualModal(ch, btn) {
+  // Same as showChordVisual but targets the modal target
+  document.querySelectorAll('#modalContent .chord-tab-btn').forEach(function(b){b.classList.remove('active')});
+  if(btn) btn.classList.add('active');
+  var data = {
+    G: {
+      title: 'G Major', open: ['○','','○','○','○',''],
+      dots: [{l:'0%',t:'62%',f:'f2',n:'2'},{l:'20%',t:'37%',f:'f1',n:'1'},{l:'100%',t:'62%',f:'f3',n:'3'}],
+      note: '<strong>G Major:</strong> Strum all 6 strings. Let the open D, G and B strings ring clearly.'
+    },
+    C: {
+      title: 'C Major', open: ['×','','','○','','○'],
+      dots: [{l:'20%',t:'62%',f:'f3',n:'3'},{l:'40%',t:'37%',f:'f2',n:'2'},{l:'80%',t:'12%',f:'f1',n:'1'}],
+      note: '<strong>C Major:</strong> Do not play the low E string (marked ×). Start from the A string.'
+    },
+    D: {
+      title: 'D Major', open: ['×','×','○','','',''],
+      dots: [{l:'40%',t:'37%',f:'f1',n:'1'},{l:'60%',t:'62%',f:'f3',n:'3'},{l:'100%',t:'37%',f:'f2',n:'2'}],
+      note: '<strong>D Major:</strong> Strum only the bottom 4 strings from the D string down.'
+    }
+  }[ch];
+
+  var openHTML = '<div class="vc-grid nut-row">' + data.open.map(function(x){return '<span>'+x+'</span>'}).join('') + '</div>';
+  var dotsHTML = data.dots.map(function(d){return '<div class="chdot '+d.f+'" style="left:'+d.l+';top:'+d.t+'">'+d.n+'</div>'}).join('');
+  var fb = '<div class="fretboard-visual"><div class="bstring"></div><div class="bstring"></div><div class="bstring"></div><div class="bstring"></div><div class="bstring"></div><div class="bstring"></div><div class="bfret bfret1"></div><div class="bfret bfret2"></div><div class="bfret bfret3"></div><div class="bfret bfret4"></div>'+dotsHTML+'</div>';
+  var lbls = '<div class="vc-grid str-labels"><span>E</span><span>A</span><span>D</span><span>G</span><span>B</span><span>E</span></div>';
+  var html = '<div class="visual-chord-card"><h2>'+data.title+'</h2>'+openHTML+fb+lbls+'<div class="chord-note-box">'+data.note+'</div></div>';
+  var target = document.getElementById('chordVisualModalTarget');
+  if(target) target.innerHTML = html;
+}
+
+function selectMilestoneOption(idx) {
+  modalState.choice = idx;
+  document.querySelectorAll('.option-btn').forEach(function(b, i) { b.classList.toggle('selected', i === idx); });
+  var mc = milestoneContent[modalState.key];
+  document.getElementById('option-detail').innerHTML = mc.detailHtml ? mc.detailHtml(idx) : '';
+}
+
+function completeMilestone(key, genreKey) {
+  if (!completedMilestones[genreKey]) completedMilestones[genreKey] = [];
+  if (completedMilestones[genreKey].indexOf(key) === -1) completedMilestones[genreKey].push(key);
+  closeModal();
+  selectGenre(genreKey);
+}
+
+function closeModal(e) {
+  if (e && e.target !== document.getElementById('modalOverlay')) return;
+  document.getElementById('modalOverlay').classList.remove('show');
+}
+
+// ========== PATH BUILDING ==========
+function buildMilestones(genreKey) {
+  var freeKeys = ['choose-guitar','posture-holding','first-chords-gcd'];
+  var lockedKeys = ['guitar-anatomy','strumming-patterns','first-song','power-chords','pentatonic-scale'];
+
+  if (genreKey === 'rock' || genreKey === 'metal') {
+    freeKeys = ['choose-guitar','posture-holding','first-chords-gcd'];
+    lockedKeys = ['power-chords','strumming-patterns','guitar-anatomy','first-song','pentatonic-scale'];
+  }
+  if (genreKey === 'blues') {
+    freeKeys = ['choose-guitar','first-chords-gcd','posture-holding'];
+    lockedKeys = ['strumming-patterns','pentatonic-scale','first-song','guitar-anatomy','power-chords'];
+  }
+
+  var html = '';
+  var completed = 0;
+  freeKeys.forEach(function(k, i) {
+    var mc = milestoneContent[k];
+    var isComplete = completedMilestones[genreKey] && completedMilestones[genreKey].includes(k);
+    if (isComplete) completed++;
+    html += '<div class="step-item">' +
+      '<div class="step-num" style="' + (isComplete ? 'background:#22c55e' : '') + '">' + (isComplete ? '✓' : (i+1)) + '</div>' +
+      '<div class="step-text">' +
+        '<div class="milestone-click" onclick="openMilestone(\'' + k + '\', \'' + genreKey + '\')">' +
+          '<strong>' + mc.title + '</strong>' +
+          '<span class="milestone-arrow">→</span><br>' +
+          '<span style="font-size:0.78rem;color:var(--muted-foreground)">' +
+            '<span class="badge ' + (mc.badge === 'free' ? 'badge-free' : mc.badge === 'basic' ? 'badge-basic' : 'badge-pro') + '">' + mc.badge + '</span>' +
+            (isComplete ? ' <span style="color:#22c55e">✓ Completed</span>' : '') +
+          '</span>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  });
+  document.getElementById('path-milestones').innerHTML = html;
+
+  var lockedHtml = '';
+  lockedKeys.forEach(function(k) {
+    var mc = milestoneContent[k];
+    lockedHtml += '<div class="step-item locked-milestone" onclick="showScreen(\'upgrade\')">' +
+      '<div class="step-num" style="background:var(--border);color:var(--muted-foreground)">🔒</div>' +
+      '<div class="step-text">' +
+        '<span style="color:var(--muted-foreground);font-weight:600">' + mc.title + '</span><br>' +
+        '<span style="font-size:0.78rem;color:var(--muted-foreground)">' +
+          '<span class="badge ' + (mc.badge === 'basic' ? 'badge-basic' : 'badge-pro') + '">' + mc.badge + '</span> — Tap to upgrade' +
+        '</span>' +
+      '</div>' +
+    '</div>';
+  });
+  document.getElementById('locked-milestones').innerHTML = lockedHtml;
+
+  var totalFree = freeKeys.length;
+  var pct = Math.round((completed / totalFree) * 100);
+  document.getElementById('path-progress').style.width = pct + '%';
+  document.getElementById('path-progress-text').textContent = completed + ' of ' + totalFree + ' free milestones complete';
+}
+
+function selectGenre(genre) {
+  currentGenre = genre;
+  var info = {
+    rock: { title: '🤘 Rock Guitar Path', sub: 'Power chords, riffs, and attitude.' },
+    pop: { title: '🎤 Pop & Acoustic Path', sub: 'Strum along to your favourite songs.' },
+    metal: { title: '💀 Metal Guitar Path', sub: 'From chugs to shred.' },
+    classical: { title: '🎼 Classical / Fingerstyle Path', sub: 'Beautiful melodies and technique.' },
+    blues: { title: '🎷 Blues & Soul Path', sub: 'Learn to bend, feel, and express.' },
+    beginner: { title: '🌱 Brand New Beginner Path', sub: 'We\'ll start with the fundamentals.' }
+  };
+  var data = info[genre] || info.beginner;
+  document.getElementById('path-title').textContent = data.title;
+  document.getElementById('path-subtitle').textContent = data.sub;
+  buildMilestones(genre);
+  showScreen('path');
+
+  var msgs = {
+    rock: '<strong>🤖 AI Guide:</strong> Rock on! Your free path is ready. Power chords and pentatonics waiting in the upgrade.',
+    metal: '<strong>🤖 AI Guide:</strong> Metal path activated! Free milestones set. Power chords and scales in Pro.',
+    classical: '<strong>🤖 AI Guide:</strong> Lovely choice. Fingerstyle deep-dives available with an upgrade.',
+    blues: '<strong>🤖 AI Guide:</strong> Blues is about FEEL. Free path set — unlock the pentatonic with Pro.',
+    pop: '<strong>🤖 AI Guide:</strong> Pop/acoustic is the fastest path. Strumming patterns in Basic!',
+    beginner: '<strong>🤖 AI Guide:</strong> Everyone starts here. Your free milestones are ready.'
+  };
+  document.getElementById('path-message').innerHTML = msgs[genre] || msgs.beginner;
+}
+
+// ========== RECORDING ==========
+var mediaRecorder = null;
+var audioChunks = [];
+var isRecording = false;
+
+function toggleRecording() {
+  var btn = document.getElementById('recordBtn');
+  var status = document.getElementById('recordStatus');
+  var playback = document.getElementById('playbackArea');
+  if (isRecording) {
+    mediaRecorder.stop(); isRecording = false; btn.classList.remove('recording');
+    btn.textContent = '⏺️'; status.textContent = 'Processing recording...';
+  } else {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      status.textContent = '⚠️ Microphone not available in preview.'; return;
+    }
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function(stream) {
+      mediaRecorder = new MediaRecorder(stream); audioChunks = [];
+      mediaRecorder.ondataavailable = function(e) { audioChunks.push(e.data); };
+      mediaRecorder.onstop = function() {
+        var blob = new Blob(audioChunks, { type: 'audio/webm' });
+        document.getElementById('audioPlayback').src = URL.createObjectURL(blob);
+        playback.style.display = 'block'; status.textContent = '✅ Recording saved!';
+        stream.getTracks().forEach(function(t) { t.stop(); });
+      };
+      mediaRecorder.start(); isRecording = true; btn.classList.add('recording');
+      btn.textContent = '⏹️'; status.textContent = '🔴 Recording... tap to stop';
+      setTimeout(function() {
+        if (isRecording) { mediaRecorder.stop(); isRecording = false; btn.classList.remove('recording'); btn.textContent = '⏺️'; status.textContent = '30s limit reached.'; }
+      }, 30000);
+    }).catch(function() { status.textContent = '⚠️ Please allow microphone access.'; });
+  }
+}
+
+// ========== INIT ==========
+buildMilestones('beginner');
+</script>
+</body>
+</html>

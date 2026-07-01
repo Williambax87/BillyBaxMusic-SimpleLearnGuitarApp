@@ -1,0 +1,17 @@
+{
+  "name": "Billy Bax Music — Learn Guitar",
+  "short_name": "Billy Bax Music",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#1a1a2e",
+  "theme_color": "#1a1a2e",
+  "description": "Learn guitar with Billy Bax — free starter lessons, genre-based learning paths, and practice tools.",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect fill='%231a1a2e' width='512' height='512' rx='100'/><text x='256' y='220' text-anchor='middle' fill='%23e8b830' font-size='120' font-weight='800' font-family='sans-serif'>🎸</text><text x='256' y='380' text-anchor='middle' fill='white' font-size='48' font-weight='700' font-family='sans-serif'>Billy Bax</text></svg>",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
